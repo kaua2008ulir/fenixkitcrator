@@ -88,7 +88,7 @@ export function SponsorDragLayer({ design, view, onMove }: Props) {
             height={h}
             rx={40}
             fill="transparent"
-            stroke="#D000FF"
+            stroke="var(--primary)"
             strokeWidth={40}
             strokeDasharray="120 90"
             style={{ pointerEvents: "all", cursor: "move" }}

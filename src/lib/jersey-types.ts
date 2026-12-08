@@ -82,21 +82,21 @@ export interface JerseyDesign {
 }
 
 export const DEFAULT_DESIGN: JerseyDesign = {
-  bodyColor: "#D000FF",
-  bodyPatternColor: "#0a0a0a",
+  bodyColor: "#1e40af",
+  bodyPatternColor: "#d7ff3a",
   bodyPattern: "solid",
-  sleeveColor: "#0a0a0a",
-  collarColor: "#0a0a0a",
-  collarTrim: "#D000FF",
-  shortsColor: "#0a0a0a",
-  shortsTrim: "#D000FF",
+  sleeveColor: "#1e40af",
+  collarColor: "#d7ff3a",
+  collarTrim: "#d7ff3a",
+  shortsColor: "#0b1220",
+  shortsTrim: "#d7ff3a",
   outlineColor: "#0a0a0a",
   accentColor: "#ffffff",
   playerName: "VITRINE",
   playerNumber: "10",
   numberPlacement: "back",
   fontFamily: "Teko",
-  sponsor: "HYPE_CRAFT",
+  sponsor: "ALPHA KITS",
   sponsorSleeve: "",
   sponsorBack: "",
   sponsors: [],
@@ -108,8 +108,8 @@ export const DEFAULT_DESIGN: JerseyDesign = {
 
 export const PRESETS: Array<{ name: string; design: Partial<JerseyDesign> }> = [
   {
-    name: "Ultraviolet",
-    design: { bodyColor: "#D000FF", bodyPattern: "solid", sleeveColor: "#0a0a0a", collarColor: "#0a0a0a", collarTrim: "#D000FF", shortsColor: "#0a0a0a", shortsTrim: "#D000FF", outlineColor: "#0a0a0a", accentColor: "#ffffff" },
+    name: "Alpha Lima",
+    design: { bodyColor: "#1e40af", bodyPattern: "solid", sleeveColor: "#1e40af", collarColor: "#d7ff3a", collarTrim: "#d7ff3a", shortsColor: "#0b1220", shortsTrim: "#d7ff3a", outlineColor: "#0a0a0a", accentColor: "#ffffff" },
   },
   {
     name: "Volt Strike",

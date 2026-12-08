@@ -10,7 +10,7 @@ function sheet(front: SVGSVGElement, back: SVGSVGElement, name: string, watermar
   const mark = watermark
     ? `<text x="380" y="210" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#0b1220" opacity=".08" transform="rotate(-24 380 210)">${escapeXml(name)} · ALPHA KITS</text>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="1520" height="800"><rect width="760" height="400" fill="#ffffff"/><svg x="0" y="0" width="380" height="400" viewBox="10 20 380 400">${front.innerHTML}</svg><svg x="380" y="0" width="380" height="400" viewBox="10 20 380 400">${back.innerHTML}</svg>${mark}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="1520" height="800"><style>:root{--kit-outline:rgba(0,0,0,.4);--kit-shade:#000;--primary:#d7ff3a;--background:#fff}</style><rect width="760" height="400" fill="#ffffff"/><svg x="0" y="0" width="380" height="400" viewBox="10 20 380 400">${front.innerHTML}</svg><svg x="380" y="0" width="380" height="400" viewBox="10 20 380 400">${back.innerHTML}</svg>${mark}</svg>`;
 }
 
 function download(blob: Blob, filename: string) {

@@ -8,17 +8,12 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-display text-9xl text-uv uv-text-glow">404</h1>
-        <h2 className="mt-4 text-2xl font-bold text-zinc-100 uppercase tracking-wider">Sinal perdido</h2>
-        <p className="mt-2 text-sm text-zinc-500">
-          A rota que você procura não existe ou foi movida para outra dimensão.
-        </p>
+        <h1 className="text-display text-9xl text-primary uv-text-glow">404</h1>
+        <h2 className="mt-4 text-2xl font-bold uppercase tracking-wider text-foreground">Página não encontrada</h2>
+        <p className="mt-2 text-sm text-muted-foreground">O endereço que você procura não existe ou foi movido.</p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center bg-uv text-asphalt px-6 py-3 text-sm font-bold uppercase tracking-widest hover:bg-white transition-colors"
-          >
-            Voltar pra base
+          <Link to="/" className="inline-flex items-center justify-center bg-primary px-6 py-3 text-sm font-bold uppercase tracking-widest text-primary-foreground hover:bg-primary/90">
+            Voltar ao início
           </Link>
         </div>
       </div>
@@ -31,31 +26,19 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "HYPE_CRAFT — Personalize uniformes esportivos em tempo real" },
-      {
-        name: "description",
-        content:
-          "Plataforma premium de personalização de uniformes esportivos. Crie camisas, shorts e meiões com preview em tempo real, exporte em PNG e salve seus designs.",
-      },
-      { name: "author", content: "HYPE_CRAFT" },
-      { property: "og:title", content: "HYPE_CRAFT — Personalize uniformes esportivos em tempo real" },
-      { property: "og:description", content: "Kit Creator Pro is a modern, interactive web application for designing and customizing sports uniforms in real-time." },
+      { title: "Alpha Kits — Criação e personalização de uniformes" },
+      { name: "description", content: "Crie uniformes esportivos personalizados, visualize em tempo real e solicite seu orçamento." },
+      { name: "author", content: "Alpha Kits" },
+      { property: "og:title", content: "Alpha Kits — Criação e personalização de uniformes" },
+      { property: "og:description", content: "Seu uniforme do seu jeito: cores, estampas, escudos, nomes, números e patrocínios." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "HYPE_CRAFT — Personalize uniformes esportivos em tempo real" },
-      { name: "description", content: "Kit Creator Pro is a modern, interactive web application for designing and customizing sports uniforms in real-time." },
-      { name: "twitter:description", content: "Kit Creator Pro is a modern, interactive web application for designing and customizing sports uniforms in real-time." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/df29ee06-517e-4d34-b76e-230a8eca7728/id-preview-fe62de54--bb2d7180-735f-4fa0-90e9-ec9c428d8d3d.lovable.app-1777658313577.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/df29ee06-517e-4d34-b76e-230a8eca7728/id-preview-fe62de54--bb2d7180-735f-4fa0-90e9-ec9c428d8d3d.lovable.app-1777658313577.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Teko:wght@500;600;700&display=swap",
-      },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&family=Teko:wght@500;600;700&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -66,13 +49,8 @@ export const Route = createRootRoute({
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className="dark">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
+      <head><HeadContent /></head>
+      <body>{children}<Scripts /></body>
     </html>
   );
 }
@@ -81,7 +59,7 @@ function RootComponent() {
   return (
     <AuthProvider>
       <Outlet />
-      <Toaster theme="dark" position="top-right" />
+      <Toaster position="top-right" />
     </AuthProvider>
   );
 }

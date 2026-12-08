@@ -6,12 +6,12 @@ import heroJersey from "@/assets/hero-jersey.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "HYPE_CRAFT — Crie uniformes esportivos premium em tempo real" },
-      {
-        name: "description",
-        content:
-          "Editor interativo de uniformes esportivos com preview ao vivo. Personalize camisa, shorts e meião, exporte em PNG e salve seus designs.",
-      },
+      { title: "Alpha Kits — Crie seu uniforme esportivo personalizado" },
+      { name: "description", content: "Personalize cores, estampas, nomes, números, escudos e patrocínios com visualização em tempo real." },
+      { property: "og:title", content: "Alpha Kits — Crie seu uniforme esportivo personalizado" },
+      { property: "og:description", content: "Do primeiro detalhe ao orçamento: crie seu uniforme completo no editor Alpha Kits." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -88,7 +88,7 @@ function Hero() {
 
         <div className="lg:col-span-5 relative animate-float">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-uv/20 blur-[120px] rounded-full pointer-events-none" />
-          <div className="relative bg-concrete border border-zinc-800/80 p-2 shadow-[0_30px_80px_-20px_rgba(208,0,255,0.25)]">
+          <div className="relative bg-concrete border border-zinc-800/80 p-2 shadow-[0_30px_80px_-20px_var(--uv-glow)]">
             <div className="absolute top-3 left-3 z-20 text-[10px] tracking-widest font-bold text-zinc-500 bg-asphalt/80 px-2 py-1 backdrop-blur-sm border border-zinc-800">
               RENDER_VP_01
             </div>
@@ -145,7 +145,7 @@ function Features() {
     { icon: Palette, title: "Personalização Total", desc: "Cores, padrões, gola, mangas, número, nome e logo. Cada detalhe sob seu comando." },
     { icon: Cpu, title: "Render em Tempo Real", desc: "Visualize cada alteração instantaneamente — preview frontal, traseiro e zoom." },
     { icon: Download, title: "Exporte em PNG", desc: "Baixe seu design em alta resolução para mockups, redes sociais ou produção." },
-    { icon: Layers, title: "Templates Prontos", desc: "Comece de paletas curadas — Ultraviolet, Volt, Cyber Ice e mais." },
+    { icon: Layers, title: "Templates Prontos", desc: "Comece com combinações curadas — Azul e lima, Preto e dourado, Verde e amarelo e mais." },
     { icon: Share2, title: "Compartilhe", desc: "Salve no seu vault e compartilhe com seu squad antes da decisão final." },
     { icon: Sparkles, title: "Premium Feel", desc: "Interface clínica, tipografia editorial, animações fluidas. Como deve ser." },
   ];
@@ -186,7 +186,7 @@ function Features() {
 function Showcase() {
   // gradient cards as visual showcase examples
   const themes = [
-    { name: "Ultraviolet", bg: "linear-gradient(135deg, #0a0a0a 50%, #D000FF 50%)" },
+    { name: "Alpha Lima", bg: "linear-gradient(135deg, #0b1220 50%, #d7ff3a 50%)" },
     { name: "Volt Strike", bg: "linear-gradient(135deg, #050505 50%, #CCFF00 50%)" },
     { name: "Cyber Ice", bg: "linear-gradient(135deg, #03111c 50%, #00E5FF 50%)" },
     { name: "Blood Moon", bg: "linear-gradient(135deg, #1a0505 50%, #FF0033 50%)" },

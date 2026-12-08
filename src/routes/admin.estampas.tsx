@@ -13,7 +13,14 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/estampas")({
   head: () => ({
-    meta: [{ title: "Admin — Estampas — HYPE_CRAFT" }],
+    meta: [
+      { title: "Administrar Estampas — Alpha Kits" },
+      { name: "description", content: "Gerencie a biblioteca permanente de estampas do editor Alpha Kits." },
+      { property: "og:title", content: "Administrar Estampas — Alpha Kits" },
+      { property: "og:description", content: "Cadastro e remoção de estampas para personalização de uniformes." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
   component: AdminEstampasPage,
 });
@@ -124,7 +131,7 @@ function AdminEstampasPage() {
                 </div>
                 {svg && (
                   <div className="flex items-center gap-4">
-                    <div className="size-20 border border-zinc-800 bg-concrete p-2 text-uv [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: svg }} />
+                    <div className="size-20 border border-border bg-card p-2"><img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} alt="Prévia da nova estampa" className="size-full object-contain" /></div>
                     <span className="text-[10px] text-zinc-500 uppercase tracking-widest">Preview</span>
                   </div>
                 )}
@@ -145,7 +152,7 @@ function AdminEstampasPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                   {stamps.map((s) => (
                     <div key={s.id} className="border border-zinc-800 bg-asphalt p-3">
-                      <div className="aspect-square border border-zinc-900 mb-2 text-uv overflow-hidden [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: s.svg }} />
+                      <div className="mb-2 aspect-square overflow-hidden border border-border bg-card p-2"><img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(s.svg)}`} alt={s.name} className="size-full object-contain" /></div>
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[10px] uppercase tracking-widest text-zinc-400 truncate">{s.name}</span>
                         <button onClick={() => removeStamp(s.id)} className="text-zinc-500 hover:text-red-400 shrink-0">

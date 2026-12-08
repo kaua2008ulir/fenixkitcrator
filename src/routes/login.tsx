@@ -12,8 +12,12 @@ import { ArrowRight, Mail, Lock, Loader2 } from "lucide-react";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Login — HYPE_CRAFT" },
-      { name: "description", content: "Acesse seu vault de uniformes personalizados." },
+      { title: "Entrar — Alpha Kits" },
+      { name: "description", content: "Acesse seus projetos de uniformes personalizados." },
+      { property: "og:title", content: "Entrar — Alpha Kits" },
+      { property: "og:description", content: "Salve, reabra e continue editando seus uniformes." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   beforeLoad: async () => {
@@ -57,7 +61,7 @@ function LoginPage() {
   const google = async () => {
     setLoading(true);
     const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}/designs`,
+      redirect_uri: `${window.location.origin}/login`,
     });
     if (result.error) {
       setLoading(false);
@@ -76,7 +80,7 @@ function LoginPage() {
         <div className="hidden lg:flex relative grid-bg bg-concrete items-center justify-center overflow-hidden">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[500px] bg-uv/20 blur-[140px] rounded-full" />
           <div className="relative text-center max-w-md px-8">
-            <p className="text-[11px] tracking-[0.3em] text-uv uppercase font-bold mb-4">[ Access Vault ]</p>
+            <p className="text-[11px] tracking-[0.3em] text-uv uppercase font-bold mb-4">[ Alpha Kits ]</p>
             <h1 className="text-display text-7xl text-zinc-50 mb-6">Entre<br /><span className="text-zinc-500">no squad</span></h1>
             <p className="text-zinc-400 text-sm leading-relaxed">
               Salve seus designs, retome rascunhos e compartilhe com seu time. Gratuito enquanto durar a beta.
@@ -148,7 +152,7 @@ function LoginPage() {
 function GoogleIcon() {
   return (
     <svg viewBox="0 0 24 24" className="size-4 mr-2" aria-hidden>
-      <path fill="#fff" d="M21.35 11.1H12v2.9h5.35c-.23 1.4-1.7 4.1-5.35 4.1-3.22 0-5.85-2.66-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.84 3.62 14.7 2.7 12 2.7 6.94 2.7 2.85 6.79 2.85 11.85S6.94 21 12 21c6.92 0 9.15-4.85 9.15-7.32 0-.49-.05-.86-.13-1.58Z" />
+      <path fill="currentColor" d="M21.35 11.1H12v2.9h5.35c-.23 1.4-1.7 4.1-5.35 4.1-3.22 0-5.85-2.66-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.84 3.62 14.7 2.7 12 2.7 6.94 2.7 2.85 6.79 2.85 11.85S6.94 21 12 21c6.92 0 9.15-4.85 9.15-7.32 0-.49-.05-.86-.13-1.58Z" />
     </svg>
   );
 }

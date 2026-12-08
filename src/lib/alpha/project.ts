@@ -141,7 +141,7 @@ export function fromHtmlProject(raw: unknown): AlphaProject {
 export function fromLegacyDesign(d: Record<string, unknown>, name = "Meu uniforme"): AlphaProject {
   const p = newProject(name);
   const col = (k: string) => (typeof d[k] === "string" ? (d[k] as string) : undefined);
-  const set = (id: string, c?: string) => { if (c && p.p[id]) p.p[id] = { ...p[id]!, c }; };
+  const set = (id: string, c?: string) => { if (c && p.p[id]) p.p[id] = { ...p.p[id]!, c }; };
   set("camisa", col("bodyColor")); set("mangas", col("sleeveColor")); set("gola", col("collarColor"));
   set("punhos", col("collarTrim")); set("short", col("shortsColor"));
   const patterns: Record<string, PartPattern> = { "stripes-v": "list", "stripes-h": "hor", sash: "diag", halves: "gra", checks: "xad" };

@@ -22,7 +22,7 @@ import {
   KIT_MODEL, LIMITS, PALETTES, SPONSOR_SLOTS, applyPalette, duplicateElement, fromHtmlProject,
   fromLegacyDesign, makeElement, moveElement, newProject, partsOf, patchElement, placeSponsor,
   reorderElement, transferElement,
-  type AlphaProject, type KitElement, type PartPattern, type SponsorSlot, type View,
+  type AlphaProject, type KitElement, type PartPattern, type PartState, type SponsorSlot, type View,
 } from "@/lib/alpha/project";
 import { whatsAppQuoteUrl } from "@/lib/alpha/whatsapp";
 import { DEFAULT_DESIGN, PRESETS } from "@/lib/jersey-types";
@@ -39,7 +39,11 @@ const DRAFT_KEY = "alpha-kits-draft-v1";
 const COLORS_KEY = "alpha-kits-colors-v1";
 
 function starterProject() {
-  return fromLegacyDesign({ ...DEFAULT_DESIGN, sponsor: "ALPHA KITS" }, "Meu uniforme");
+  return fromLegacyDesign({
+    ...DEFAULT_DESIGN,
+    bodyColor: "#1e40af", sleeveColor: "#1e40af", collarColor: "#d7ff3a", collarTrim: "#d7ff3a",
+    shortsColor: "#0b1220", shortsTrim: "#d7ff3a", fontFamily: "Bebas Neue", sponsor: "ALPHA KITS",
+  }, "Meu uniforme");
 }
 
 function patternPreview(pattern: PartPattern, base: string, color: string) {
@@ -194,7 +198,7 @@ function EditorPage() {
     return () => window.removeEventListener("keydown", keyboard);
   }, [project, selectedElement, undo, redo, apply]);
 
-  const updatePart = (patch: Partial<typeof part>) => {
+  const updatePart = (patch: Partial<PartState>) => {
     if (!selectedPart) return;
     apply((p) => ({ ...p, p: { ...p.p, [selectedPart]: { ...p.p[selectedPart]!, ...patch } } }));
     if (patch.c) setRecents((items) => [patch.c!, ...items.filter((color) => color !== patch.c)].slice(0, LIMITS.recents));
@@ -266,8 +270,8 @@ function EditorPage() {
   const setNumberPlacement = (placement: "back" | "back-front" | "back-front-shorts") => {
     const template = numberElements[0] ?? makeElement("numero", "b", crypto.randomUUID());
     const text = template.t || "10";
-    const back = { ...template, id: crypto.randomUUID(), v: "f" as View, ...makeElement("numero", "b", crypto.randomUUID()), t: text };
-    const elements: KitElement[] = [{ ...back, id: crypto.randomUUID() }];
+    const back: KitElement = { ...makeElement("numero", "b", crypto.randomUUID()), ...template, id: crypto.randomUUID(), v: "b", x: 200, y: 190, t: text };
+    const elements: KitElement[] = [back];
     if (placement !== "back") elements.push({ ...template, ...makeElement("numero", "f", crypto.randomUUID()), t: text, f: template.f, fi: template.fi, st: template.st });
     if (placement === "back-front-shorts") elements.push({ ...template, id: crypto.randomUUID(), v: "f", x: 165, y: 335, sz: 28, t: text });
     apply((p) => ({ ...p, e: [...p.e.filter((element) => element.role !== "number"), ...elements] }));
