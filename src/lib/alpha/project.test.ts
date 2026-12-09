@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   newProject, commit, undo, redo, current, fromHtmlProject, fromLegacyDesign, clampElement,
-  HISTORY_LIMIT, KIT_MODEL, ORDER_STATUSES, moveElement, duplicateElement, applyPalette,
+  HISTORY_LIMIT, KIT_MODEL, ORDER_STATUSES, moveElement, duplicateElement, applyPalette, fromStoredDesign,
 } from "./project";
 
 describe("Alpha Kits foundation", () => {
@@ -53,6 +53,12 @@ describe("Alpha Kits foundation", () => {
     const p = fromLegacyDesign({ bodyColor: "#111111", playerNumber: "10", numberPlacement: "back" });
     expect(p.p["camisa"]?.c).toBe("#111111");
     expect(p.e.filter((e) => e.t === "10").map((e) => e.v)).toEqual(["b"]);
+  });
+  it("stored legacy designs use the compatibility converter when reopened", () => {
+    const project = fromStoredDesign({ bodyColor: "#123456", playerNumber: "9", numberPlacement: "back" }, "Antigo");
+    expect(project.name).toBe("Antigo");
+    expect(project.p.camisa?.c).toBe("#123456");
+    expect(project.e.find((element) => element.role === "number")?.t).toBe("9");
   });
   it("legacy crest conversion applies the crest to chest and shorts", () => {
     const p = fromLegacyDesign({ crestDataUrl: "data:image/png;base64,AA==" });

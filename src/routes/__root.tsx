@@ -59,7 +59,7 @@ function RootComponent() {
   return (
     <AuthProvider>
       <Outlet />
-      <Toaster position="top-right" />
+      <Toaster position="bottom-left" />
     </AuthProvider>
   );
 }

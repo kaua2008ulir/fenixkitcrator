@@ -181,6 +181,12 @@ export function fromLegacyDesign(d: Record<string, unknown>, name = "Meu uniform
 
 function col2(d: Record<string, unknown>, k: string) { return typeof d[k] === "string" ? d[k] : undefined; }
 
+/** Read either the versioned Alpha document or a design saved by the previous editor. */
+export function fromStoredDesign(raw: unknown, name = "Meu uniforme"): AlphaProject {
+  const source = (raw ?? {}) as Record<string, unknown>;
+  return source["version"] === 1 && source["p"] ? fromHtmlProject(source) : fromLegacyDesign(source, name);
+}
+
 /** Undo/redo history capped at HISTORY_LIMIT snapshots. */
 export interface History { stack: string[]; index: number }
 export function commit(h: History, project: AlphaProject): History {

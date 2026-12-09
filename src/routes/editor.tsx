@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Copy, Download, Eye, EyeOff,
+  ArrowDown, ArrowLeft, ArrowUp, Check, Copy, Download, Eye, EyeOff,
   FileImage, FlipHorizontal2, FolderOpen, ImagePlus, Layers, Lock, Maximize, Moon,
   MoreHorizontal, Palette, Plus, Redo2, RotateCcw, Save, Shield, Shirt, Sparkles,
-  Sun, Trash2, Type, Undo2, Unlock, Upload, X, ZoomIn, ZoomOut,
+  Sun, Trash2, Type, Undo2, Unlock, Upload, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AlphaKitCanvas } from "@/components/alpha/AlphaKitCanvas";
@@ -20,9 +20,9 @@ import { useAuth } from "@/lib/auth-context";
 import { exportPng, exportSvg } from "@/lib/alpha/export";
 import {
   KIT_MODEL, LIMITS, PALETTES, SPONSOR_SLOTS, applyPalette, duplicateElement, fromHtmlProject,
-  fromLegacyDesign, makeElement, moveElement, newProject, partsOf, patchElement, placeSponsor,
+  fromLegacyDesign, fromStoredDesign, makeElement, moveElement, partsOf, patchElement, placeSponsor,
   reorderElement, transferElement,
-  type AlphaProject, type KitElement, type PartPattern, type PartState, type SponsorSlot, type View,
+  type KitElement, type PartPattern, type PartState, type SponsorSlot, type View,
 } from "@/lib/alpha/project";
 import { whatsAppQuoteUrl } from "@/lib/alpha/whatsapp";
 import { DEFAULT_DESIGN, PRESETS } from "@/lib/jersey-types";
@@ -159,9 +159,8 @@ function EditorPage() {
     supabase.from("designs").select("id,name,data").eq("id", search.design).single().then(({ data, error }) => {
       if (!active) return;
       if (error) { toast.error(`Não foi possível abrir o projeto: ${error.message}`); return; }
-      replace(fromHtmlProject(data.data));
+      replace(fromStoredDesign(data.data, data.name));
       setDesignId(data.id);
-      toast.success("Projeto aberto para edição.");
     });
     return () => { active = false; };
   }, [search.design, user?.id]);
@@ -174,6 +173,7 @@ function EditorPage() {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     localStorage.setItem("alpha-theme", theme);
+    return () => document.documentElement.classList.add("dark");
   }, [theme]);
 
   useEffect(() => {
@@ -190,7 +190,7 @@ function EditorPage() {
       else if (command && key === "d" && selectedElement) {
         event.preventDefault();
         const result = duplicateElement(project, selectedElement, crypto.randomUUID());
-        if (result.element) { apply(result.project === project ? (p) => p : () => result.project); setSelectedElement(result.element.id); }
+        if (result.element) { apply(() => result.project); setSelectedElement(result.element.id); }
       } else if ((event.key === "Delete" || event.key === "Backspace") && selectedElement) {
         event.preventDefault(); apply((p) => ({ ...p, e: p.e.filter((element) => element.id !== selectedElement) })); setSelectedElement(null);
       }
@@ -297,7 +297,7 @@ function EditorPage() {
   const doExport = async (format: "svg" | "png") => {
     if (!frontExport.current || !backExport.current) return;
     try {
-      if (format === "svg") exportSvg(frontExport.current, backExport.current, project.name, watermark);
+      if (format === "svg") await exportSvg(frontExport.current, backExport.current, project.name, watermark);
       else await exportPng(frontExport.current, backExport.current, project.name, watermark);
       toast.success(format === "png" ? "PNG 2280 × 1200 exportado com frente e costas." : "SVG com frente e costas exportado.");
     } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível exportar."); }
@@ -343,8 +343,8 @@ function EditorPage() {
 
     <EditorSection title="Nome e número" icon={Type}>
       <div className="space-y-3">
-        <EditorField label="Nome nas costas"><Input value={nameValue} onChange={(event) => updateName(event.target.value)} placeholder="SOBRENOME" /></EditorField>
-        <EditorField label="Número"><Input value={numberValue} onChange={(event) => updateNumber(event.target.value)} inputMode="numeric" placeholder="10" /></EditorField>
+        <EditorField label="Nome nas costas"><Input aria-label="Nome nas costas" value={nameValue} onChange={(event) => updateName(event.target.value)} placeholder="SOBRENOME" /></EditorField>
+        <EditorField label="Número"><Input aria-label="Número" value={numberValue} onChange={(event) => updateNumber(event.target.value)} inputMode="numeric" placeholder="10" /></EditorField>
         <EditorField label="Onde imprimir o número"><Select value={numberPlacement} onValueChange={(value) => setNumberPlacement(value as typeof numberPlacement)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="back">Só nas costas</SelectItem><SelectItem value="back-front">Costas + frente</SelectItem><SelectItem value="back-front-shorts">Costas + frente + short</SelectItem></SelectContent></Select></EditorField>
       </div>
     </EditorSection>
@@ -444,7 +444,7 @@ function EditorPage() {
     className="h-full w-full drop-shadow-xl"
   />;
 
-  return <div className="flex min-h-screen flex-col bg-background text-foreground lg:h-screen lg:overflow-hidden">
+  return <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
     <header className="z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-3 md:px-4">
       <Link to="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground" title="Voltar ao início"><ArrowLeft className="size-4" /><span className="hidden text-sm font-black uppercase tracking-[0.18em] text-foreground sm:inline">Alpha <span className="text-primary">Kits</span></span></Link>
       <span className="mx-1 h-5 w-px bg-border" />
@@ -463,7 +463,7 @@ function EditorPage() {
     <div className="grid min-h-0 flex-1 lg:grid-cols-[276px_minmax(0,1fr)_300px]">
       <aside className="hidden min-h-0 overflow-y-auto border-r border-border bg-card lg:block">{library()}</aside>
 
-      <main className="relative flex min-h-[430px] flex-col overflow-hidden bg-muted/30 lg:min-h-0">
+      <main className="relative flex min-h-0 flex-col overflow-hidden bg-muted/30">
         <div className="absolute left-3 top-3 z-20 flex items-center gap-2 rounded-sm border border-border bg-background/90 px-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur"><span className="size-1.5 rounded-full bg-primary" />Visualização em tempo real</div>
         <div className="absolute right-3 top-3 z-20 flex rounded-sm border border-border bg-background/90 p-1 backdrop-blur">{(["f", "b", "full"] as const).map((item) => <button key={item} type="button" onClick={() => setView(item)} className={cn("rounded-sm px-2.5 py-1.5 text-[10px] font-semibold uppercase", view === item ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{item === "f" ? "Frente" : item === "b" ? "Costas" : "Frente + costas"}</button>)}</div>
         <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-10 pt-16">
@@ -493,7 +493,7 @@ function EditorPage() {
 
     <Sheet open={mobilePanel !== null} onOpenChange={(open) => !open && setMobilePanel(null)}>
       <SheetContent side={mobilePanel === "properties" ? "right" : "left"} className="w-[92vw] overflow-y-auto p-0 sm:max-w-md">
-        <SheetHeader className="sticky top-0 z-10 flex-row items-center justify-between border-b border-border bg-background px-4 py-4"><SheetTitle className="text-xs uppercase tracking-widest">{mobilePanel === "properties" ? "Propriedades e camadas" : "Biblioteca do uniforme"}</SheetTitle></SheetHeader>
+        <SheetHeader className="sticky top-0 z-10 flex-row items-center justify-between border-b border-border bg-background px-4 py-4 pr-12"><SheetTitle className="text-xs uppercase tracking-widest">{mobilePanel === "properties" ? "Propriedades e camadas" : "Biblioteca do uniforme"}</SheetTitle></SheetHeader>
         {mobilePanel === "properties" ? <>{properties()}<div className="p-4"><label className="flex items-center gap-2 text-[10px] text-muted-foreground"><input type="checkbox" checked={watermark} onChange={(event) => setWatermark(event.target.checked)} />Incluir marca-d'água na exportação</label></div></> : library()}
       </SheetContent>
     </Sheet>
