@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Copy, Download, Eye, EyeOff,
@@ -98,6 +98,7 @@ function EditorPage() {
   const initial = useMemo(starterProject, []);
   const { project, apply, live, commitLive, undo, redo, replace, canUndo, canRedo } = useAlphaProject(initial);
   const search = Route.useSearch();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [view, setView] = useState<View | "full">("f");
   const [selectedPart, setSelectedPart] = useState<string | null>("camisa");
@@ -229,7 +230,7 @@ function EditorPage() {
     setSelectedElement(element.id); setSelectedPart(null);
   };
 
-  const uploadImages = async (files: File[], crest = false) => {
+  const uploadImages = async (files: File[], crest = false, logo = false) => {
     try {
       const images = await Promise.all(files.map(readImage));
       const elements: KitElement[] = [];
@@ -239,6 +240,8 @@ function EditorPage() {
             { id: crypto.randomUUID(), k: "im", v: "f", x: 245, y: 105, s: 1, r: 0, l: false, src: image.src, w: 40, h: Math.round(40 * image.h / image.w), role: "crest" },
             { id: crypto.randomUUID(), k: "im", v: "f", x: 165, y: 325, s: 1, r: 0, l: false, src: image.src, w: 28, h: Math.round(28 * image.h / image.w), role: "crest" },
           );
+        } else if (logo) {
+          elements.push({ id: crypto.randomUUID(), k: "im", v: "f", x: 155, y: 105, s: 1, r: 0, l: false, src: image.src, w: 40, h: Math.round(40 * image.h / image.w), role: "image" });
         } else {
           elements.push({ id: crypto.randomUUID(), k: "im", v: activeView, x: 200, y: 176, s: 1, r: 0, l: false, src: image.src, w: image.w, h: image.h, role: "sponsor", slot: activeView === "b" ? "back-bottom" : "belly" });
         }
@@ -246,7 +249,7 @@ function EditorPage() {
       apply((p) => ({ ...p, e: [...p.e, ...elements] }));
       const last = elements.at(-1);
       if (last) { setSelectedElement(last.id); setSelectedPart(null); if (last.v !== activeView) setView(last.v); }
-      toast.success(crest ? "Escudo aplicado no peito e no short." : `${images.length} imagem${images.length === 1 ? "" : "s"} adicionada${images.length === 1 ? "" : "s"}. Arraste para posicionar.`);
+      toast.success(crest ? "Escudo aplicado no peito e no short." : logo ? "Logo aplicado no peito esquerdo." : `${images.length} imagem${images.length === 1 ? "" : "s"} adicionada${images.length === 1 ? "" : "s"}. Arraste para posicionar.`);
     } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível adicionar a imagem."); }
   };
 
@@ -286,7 +289,9 @@ function EditorPage() {
       : await supabase.from("designs").insert({ ...payload, user_id: user.id }).select("id").single();
     setSaving(false);
     if (result.error) { toast.error(`Erro ao salvar: ${result.error.message}`); return; }
-    setDesignId(result.data.id); toast.success(designId ? "Projeto atualizado na sua conta." : "Projeto salvo na sua conta.");
+    setDesignId(result.data.id);
+    if (!designId) void navigate({ to: "/editor", search: { design: result.data.id }, replace: true });
+    toast.success(designId ? "Projeto atualizado na sua conta." : "Projeto salvo na sua conta.");
   };
 
   const doExport = async (format: "svg" | "png") => {
@@ -308,6 +313,7 @@ function EditorPage() {
     <EditorSection title="Projeto" icon={FolderOpen}>
       <Input value={project.name} onChange={(event) => apply((p) => ({ ...p, name: event.target.value }))} className="h-10 font-semibold" aria-label="Nome do projeto" />
       <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground"><span>Kit completo</span><span>{designId ? "Salvo na conta" : "Rascunho neste aparelho"}</span></div>
+      <ToolButton className="mt-3 w-full" onClick={() => { apply(() => starterProject()); setDesignId(null); setSelectedPart("camisa"); setSelectedElement(null); void navigate({ to: "/editor", replace: true }); }}><RotateCcw />Novo projeto</ToolButton>
     </EditorSection>
 
     <EditorSection title="Modelo" icon={Shirt}>
@@ -367,6 +373,7 @@ function EditorPage() {
         <label className="inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-border bg-card px-2.5 py-1.5 text-[10px] font-semibold uppercase text-muted-foreground hover:border-primary/60 hover:text-foreground"><ImagePlus className="size-3.5" />Imagem<input type="file" multiple accept="image/png,image/jpeg,image/svg+xml" className="hidden" onChange={(event) => { void uploadImages(Array.from(event.target.files ?? [])); event.target.value = ""; }} /></label>
       </div>
       <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-primary/50 bg-primary/5 px-3 py-3 text-[10px] font-semibold uppercase tracking-wide text-primary"><Upload className="size-4" />Escudo automático<input type="file" accept="image/png,image/jpeg,image/svg+xml" className="hidden" onChange={(event) => { if (event.target.files?.[0]) void uploadImages([event.target.files[0]], true); event.target.value = ""; }} /></label>
+      <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-border px-3 py-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground hover:border-primary/50 hover:text-foreground"><Upload className="size-4" />Logo no peito esquerdo<input type="file" accept="image/png,image/jpeg,image/svg+xml" className="hidden" onChange={(event) => { if (event.target.files?.[0]) void uploadImages([event.target.files[0]], false, true); event.target.value = ""; }} /></label>
       <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">Imagens de até 3 MB. O escudo automático entra no peito direito e no short.</p>
     </EditorSection>
   </>;
